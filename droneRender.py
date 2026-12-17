@@ -1,5 +1,7 @@
 import threading, serial, time, pygame, math, random
 
+pygame.init()
+
 PORT, BAUD = "COM4", 115200
 
 WINDOW_X = 1280
@@ -96,14 +98,25 @@ cube_vertexes = [Vertex(0, 1), Vertex(0, 2), Vertex(0, 3),
 
 cube = Render3D(cube_points, cube_vertexes, 0, 0)
 
-pygame.init()
+fonts = pygame.font.get_fonts()
+
+fonts.remove("mongolianbaiti")
+
+text_font = pygame.font.SysFont("helvetica", 30)
+
+
+def draw_text(text, font, text_col, x, y):
+    img = font.render(text, True, text_col)
+    screen.blit(img, (x, y))
+
 
 screen = pygame.display.set_mode((WINDOW_X, WINDOW_Y))
 clock = pygame.time.Clock()
 
+font_num = 0
 running = True
-
 while running:
+
     # print(data)
 
     for event in pygame.event.get():
@@ -113,6 +126,15 @@ while running:
     screen.fill((0, 0, 0))
 
     cube.render()
+
+    # draw_text(f"Pitch: {data['Pitch']} at {fonts[font_num]}", pygame.font.SysFont(fonts[font_num], 30), (255, 255, 255), 100, 100)
+    draw_text(f"Pitch: {data['Pitch']}", pygame.font.SysFont("consolas", 30, bold=True), (0, 255, 0), 50, WINDOW_Y - 200)
+    draw_text(f"Roll: {data['Roll']}", pygame.font.SysFont("consolas", 30, bold=True), (0, 255, 0), 350, WINDOW_Y - 200)
+    draw_text(f"Yaw: {data['Yaw']}", pygame.font.SysFont("consolas", 30, bold=True), (0, 255, 0), 650, WINDOW_Y - 200)
+    draw_text(f"Altitude(m): {data['Altitude(m)']}", pygame.font.SysFont("consolas", 30, bold=True), (0, 255, 0), 950, WINDOW_Y - 200)
+    draw_text(f"Joystick Data: {data['Joystick Data']}", pygame.font.SysFont("consolas", 30, bold=True), (0, 255, 0), 50, WINDOW_Y - 100)
+    draw_text(f"Temp: {data['Temp']}", pygame.font.SysFont("consolas", 30, bold=True), (0, 255, 0), 950, WINDOW_Y - 100)
+
     cube.rotationX = -math.radians(data["Pitch"])
     cube.rotationY = -math.radians(data["Roll"] + 90)
 
